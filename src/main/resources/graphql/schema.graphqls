@@ -1,0 +1,75 @@
+# Schéma GraphQL pour le service bancaire
+
+enum TypeCompte {
+    COURANT
+    EPARGNE
+}
+
+enum TypeTransaction {
+    DEPOT
+    RETRAIT
+}
+
+type Query {
+    # Opérations sur les comptes
+    allComptes: [Compte]
+    compteById(id: ID!): Compte
+    totalSolde: SoldeStats
+    
+    # Opérations sur les transactions
+    allTransactions: [Transaction]
+    compteTransactions(id: ID!): [Transaction]
+    transactionStats: TransactionStats
+}
+
+type Mutation {
+    # Opérations sur les comptes
+    saveCompte(compte: CompteRequest!): Compte
+    
+    # Opérations sur les transactions
+    addTransaction(transaction: TransactionRequest!): Transaction
+}
+
+# Types de données
+type Compte {
+    id: ID
+    solde: Float
+    dateCreation: String
+    type: TypeCompte
+    transactions: [Transaction]
+}
+
+type Transaction {
+    id: ID
+    montant: Float
+    date: String
+    type: TypeTransaction
+    compte: Compte
+}
+
+# Types de statistiques
+type SoldeStats {
+    count: Int
+    sum: Float
+    average: Float
+}
+
+type TransactionStats {
+    count: Int
+    sumDepots: Float
+    sumRetraits: Float
+}
+
+# Types d'entrée
+input CompteRequest {
+    solde: Float
+    dateCreation: String
+    type: TypeCompte
+}
+
+input TransactionRequest {
+    compteId: ID!
+    montant: Float
+    date: String
+    type: TypeTransaction
+}
